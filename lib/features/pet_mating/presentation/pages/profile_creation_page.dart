@@ -10,8 +10,32 @@ class ProfileCreationPage extends StatefulWidget {
 }
 
 class _ProfileCreationPageState extends State<ProfileCreationPage> {
-  String _selectedGender = 'Male';
+  String? _selectedCategory;
+  String? _selectedBreed;
+  String? _selectedGender;
+  bool _hasChampionships = false;
+  String? _selectedPlace;
   int _uploadedPhotos = 0;
+  bool _hasVideo = false;
+
+  final Map<String, List<String>> _breedsByCategory = {
+    'Dog': ['Golden Retriever', 'German Shepherd', 'Bulldog', 'Poodle', 'Siberian Husky'],
+    'Cat': ['Persian', 'Maine Coon', 'Siamese', 'Ragdoll', 'Bengal'],
+    'Exotic': ['Tiger', 'Lion', 'Leopard', 'Panther', 'Iguana'],
+    'Bird': ['Macaw', 'Parrot', 'Cockatoo', 'Peacock'],
+  };
+  final List<String> _genders = ['Male', 'Female'];
+  final List<String> _places = ['1st Place', '2nd Place', 'Runner Up', 'Winner'];
+
+  void _submit() {
+    if (_uploadedPhotos < 3) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('At least 3 pet photos are required.')),
+      );
+      return;
+    }
+    context.go('/dashboard');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,13 +45,14 @@ class _ProfileCreationPageState extends State<ProfileCreationPage> {
       backgroundColor: const Color(0xFFFAFAFA),
       body: Column(
         children: [
+          const TopNavBar(activeTab: '', isMinimal: true),
           Expanded(
             child: SingleChildScrollView(
               child: Column(
                 children: [
                   Container(
                     width: double.infinity,
-                    constraints: const BoxConstraints(maxWidth: 800),
+                    constraints: const BoxConstraints(maxWidth: 900),
                     padding: EdgeInsets.only(
                       left: isDesktop ? 48.0 : 24.0,
                       right: isDesktop ? 48.0 : 24.0,
@@ -59,7 +84,7 @@ class _ProfileCreationPageState extends State<ProfileCreationPage> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'Create Pedigree Profile',
+                          'Create Pet Profile',
                           style: Theme.of(context).textTheme.displaySmall?.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.black87,
@@ -76,127 +101,107 @@ class _ProfileCreationPageState extends State<ProfileCreationPage> {
                         const SizedBox(height: 48),
 
                         // Section 1: Basic Information
-                        _SectionHeader(
+                        const _SectionHeader(
                           title: 'Basic Information',
                           subtitle: 'The fundamental details of your pet. This will be the first impression for potential matches.',
                           step: '01',
                         ),
                         const SizedBox(height: 32),
-                        const _InputField(label: 'Pet Name', placeholder: 'e.g. Apollo Von Der Heide'),
-                        const SizedBox(height: 24),
-                        if (isDesktop)
-                          Row(
-                            children: [
-                              const Expanded(child: _InputField(label: 'Breed', placeholder: 'Select Breed')),
-                              const SizedBox(width: 24),
-                              const Expanded(child: _InputField(label: 'Age', placeholder: 'Years & Months')),
-                            ],
-                          )
-                        else
-                          const Column(
-                            children: [
-                              _InputField(label: 'Breed', placeholder: 'Select Breed'),
-                              SizedBox(height: 24),
-                              _InputField(label: 'Age', placeholder: 'Years & Months'),
-                            ],
-                          ),
+                        const _InputField(label: 'Pet Name *', placeholder: 'e.g. Apollo Von Der Heide'),
                         const SizedBox(height: 24),
                         if (isDesktop)
                           Row(
                             children: [
                               Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Gender',
-                                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.grey.shade800),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: _GenderToggle(
-                                            title: 'Male',
-                                            isSelected: _selectedGender == 'Male',
-                                            onTap: () => setState(() => _selectedGender = 'Male'),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 16),
-                                        Expanded(
-                                          child: _GenderToggle(
-                                            title: 'Female',
-                                            isSelected: _selectedGender == 'Female',
-                                            onTap: () => setState(() => _selectedGender = 'Female'),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
+                                child: _buildDropdown(
+                                  label: 'Category *',
+                                  value: _selectedCategory,
+                                  items: _breedsByCategory.keys.toList(),
+                                  onChanged: (val) {
+                                    setState(() {
+                                      _selectedCategory = val;
+                                      _selectedBreed = null;
+                                    });
+                                  },
                                 ),
                               ),
                               const SizedBox(width: 24),
-                              const Expanded(child: _InputField(label: 'No of Mating', placeholder: 'e.g. 0, 1, 2...')),
+                              Expanded(
+                                child: _buildDropdown(
+                                  label: 'Breed *',
+                                  value: _selectedBreed,
+                                  items: _selectedCategory != null ? _breedsByCategory[_selectedCategory]! : [],
+                                  onChanged: (val) => setState(() => _selectedBreed = val),
+                                ),
+                              ),
                             ],
                           )
                         else
                           Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'Gender',
-                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.grey.shade800),
-                              ),
-                              const SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _GenderToggle(
-                                      title: 'Male',
-                                      isSelected: _selectedGender == 'Male',
-                                      onTap: () => setState(() => _selectedGender = 'Male'),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: _GenderToggle(
-                                      title: 'Female',
-                                      isSelected: _selectedGender == 'Female',
-                                      onTap: () => setState(() => _selectedGender = 'Female'),
-                                    ),
-                                  ),
-                                ],
+                              _buildDropdown(
+                                label: 'Category *',
+                                value: _selectedCategory,
+                                items: _breedsByCategory.keys.toList(),
+                                onChanged: (val) {
+                                  setState(() {
+                                    _selectedCategory = val;
+                                    _selectedBreed = null;
+                                  });
+                                },
                               ),
                               const SizedBox(height: 24),
-                              const _InputField(label: 'No of Mating', placeholder: 'e.g. 0, 1, 2...'),
+                              _buildDropdown(
+                                label: 'Breed *',
+                                value: _selectedBreed,
+                                items: _selectedCategory != null ? _breedsByCategory[_selectedCategory]! : [],
+                                onChanged: (val) => setState(() => _selectedBreed = val),
+                              ),
                             ],
                           ),
                         const SizedBox(height: 24),
                         if (isDesktop)
                           Row(
                             children: [
-                              const Expanded(child: _InputField(label: 'Location', placeholder: 'City or Zip')),
+                              Expanded(child: const _InputField(label: 'Age *', placeholder: 'Years & Months (e.g. 2 Years 3 Months)')),
                               const SizedBox(width: 24),
-                              const Expanded(child: _InputField(label: 'Owner Details', placeholder: 'Name / Contact info')),
+                              Expanded(
+                                child: _buildDropdown(
+                                  label: 'Gender *',
+                                  value: _selectedGender,
+                                  items: _genders,
+                                  onChanged: (val) => setState(() => _selectedGender = val),
+                                ),
+                              ),
                             ],
                           )
                         else
-                          const Column(
+                          Column(
                             children: [
-                              _InputField(label: 'Location', placeholder: 'City or Zip'),
-                              SizedBox(height: 24),
-                              _InputField(label: 'Owner Details', placeholder: 'Name / Contact info'),
+                              const _InputField(label: 'Age *', placeholder: 'Years & Months'),
+                              const SizedBox(height: 24),
+                              _buildDropdown(
+                                label: 'Gender *',
+                                value: _selectedGender,
+                                items: _genders,
+                                onChanged: (val) => setState(() => _selectedGender = val),
+                              ),
                             ],
                           ),
+                        const SizedBox(height: 24),
+                        const SizedBox(
+                          width: double.infinity,
+                          child: _InputField(label: 'Number of Mating (Optional)', placeholder: 'e.g. 0, 1, 2...'),
+                        ),
 
                         const SizedBox(height: 64),
                         const Divider(),
                         const SizedBox(height: 64),
 
-                        // Section 2 & 3: Visual Identity
-                        _SectionHeader(
-                          title: 'Upload Hero Photography',
-                          subtitle: 'High-end, editorial photography recommended. Minimal distractions, natural lighting.',
+                        // Section 2: Media
+                        const _SectionHeader(
+                          title: 'Media Portfolio',
+                          subtitle: 'High-end, editorial photography recommended. 3 images are mandatory (up to 9 total) plus 1 video.',
                           step: '02',
                         ),
                         const SizedBox(height: 32),
@@ -207,105 +212,143 @@ class _ProfileCreationPageState extends State<ProfileCreationPage> {
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(color: Colors.blue.shade100, width: 2),
                           ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                flex: 2,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Visual Identity Guide',
-                                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      'Profiles with high-quality, professional photography receive 4x more engagement. Avoid cluttered backgrounds or low-light shots.',
-                                      style: TextStyle(color: Colors.grey.shade600, height: 1.5),
-                                    ),
-                                    const SizedBox(height: 16),
-                                    _GuideCheck('Min. resolution 1920x1080'),
-                                    const SizedBox(height: 8),
-                                    _GuideCheck('Outdoor or studio lighting'),
-                                    const SizedBox(height: 8),
-                                    _GuideCheck('Showcase full body and face'),
-                                  ],
-                                ),
+                          child: isDesktop 
+                            ? Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(flex: 2, child: _buildMediaGuide()),
+                                  const SizedBox(width: 32),
+                                  Expanded(flex: 3, child: _buildMediaUploaders()),
+                                ],
+                              )
+                            : Column(
+                                children: [
+                                  _buildMediaGuide(),
+                                  const SizedBox(height: 32),
+                                  _buildMediaUploaders(),
+                                ],
                               ),
-                              if (isDesktop) const SizedBox(width: 32),
-                              Expanded(
-                                flex: 3,
-                                child: InkWell(
-                                  onTap: () {
-                                    setState(() {
-                                      _uploadedPhotos++;
-                                    });
-                                  },
-                                  borderRadius: BorderRadius.circular(12),
-                                  child: Container(
-                                    height: 180,
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFF7F8FA),
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(color: Colors.grey.shade300, style: BorderStyle.none), // dashed ideally
-                                    ),
-                                    child: Center(
-                                      child: Column(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Icon(Icons.cloud_upload_outlined, size: 48, color: Colors.blue.shade600),
-                                          const SizedBox(height: 16),
-                                          const Text(
-                                            'Drag & drop or browse photos',
-                                            style: TextStyle(fontWeight: FontWeight.bold),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            '$_uploadedPhotos / 5 Photos Uploaded (Min 5 required)',
-                                            style: TextStyle(
-                                              color: _uploadedPhotos >= 5 ? Colors.green : Colors.grey.shade600,
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
                         ),
 
                         const SizedBox(height: 64),
                         const Divider(),
                         const SizedBox(height: 64),
 
-                        // Section 4: Health & Lineage
-                        _SectionHeader(
-                          title: 'Health & Lineage',
+                        // Section 3: Records & Certifications
+                        const _SectionHeader(
+                          title: 'Records & Certifications',
                           subtitle: 'Detailed pedigree history and health certifications ensure professional standard matchmaking.',
                           step: '03',
                         ),
                         const SizedBox(height: 32),
                         if (isDesktop)
                           Row(
-                            children: [
-                              Expanded(child: _DocUploadBox(title: 'DNA Test Results', subtitle: 'Upload PDF or JPG')),
-                              const SizedBox(width: 24),
-                              Expanded(child: _DocUploadBox(title: 'Vaccination Records', subtitle: 'Mandatory for verification')),
+                            children: const [
+                              Expanded(child: _DocUploadBox(title: 'Breeding Certificate', subtitle: 'Optional • PDF, JPG, DOC')),
+                              SizedBox(width: 24),
+                              Expanded(child: _DocUploadBox(title: 'Licence Document', subtitle: 'Optional • PDF, JPG')),
+                              SizedBox(width: 24),
+                              Expanded(child: _DocUploadBox(title: 'Vaccination Records', subtitle: 'Optional • PDF, JPG')),
                             ],
                           )
                         else
                           Column(
-                            children: [
-                              _DocUploadBox(title: 'DNA Test Results', subtitle: 'Upload PDF or JPG'),
-                              const SizedBox(height: 24),
-                              _DocUploadBox(title: 'Vaccination Records', subtitle: 'Mandatory for verification'),
+                            children: const [
+                              _DocUploadBox(title: 'Breeding Certificate', subtitle: 'Optional • PDF, JPG, DOC'),
+                              SizedBox(height: 24),
+                              _DocUploadBox(title: 'Licence Document', subtitle: 'Optional • PDF, JPG'),
+                              SizedBox(height: 24),
+                              _DocUploadBox(title: 'Vaccination Records', subtitle: 'Optional • PDF, JPG'),
                             ],
                           ),
+
+                        const SizedBox(height: 64),
+                        const Divider(),
+                        const SizedBox(height: 64),
+
+                        // Section 4: Championship Awards
+                        const _SectionHeader(
+                          title: 'Championship Awards',
+                          subtitle: 'Has your pet participated and won in any professional events or championships?',
+                          step: '04',
+                        ),
+                        const SizedBox(height: 24),
+                        
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('Add Championship Details', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                          subtitle: const Text('Toggle to enter details if your pet has won any awards.'),
+                          value: _hasChampionships,
+                          activeThumbColor: const Color(0xFF1976D2),
+                          onChanged: (val) {
+                            setState(() {
+                              _hasChampionships = val;
+                            });
+                          },
+                        ),
+
+                        if (_hasChampionships) ...[
+                          const SizedBox(height: 32),
+                          Container(
+                            padding: const EdgeInsets.all(24),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF7F8FA),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: Colors.grey.shade200),
+                            ),
+                            child: Column(
+                              children: [
+                                if (isDesktop)
+                                  Row(
+                                    children: const [
+                                      Expanded(child: _InputField(label: 'Event Name', placeholder: 'e.g. National Dog Show')),
+                                      SizedBox(width: 24),
+                                      Expanded(child: _InputField(label: 'Date', placeholder: 'MM/YYYY')),
+                                    ],
+                                  )
+                                else
+                                  Column(
+                                    children: const [
+                                      _InputField(label: 'Event Name', placeholder: 'e.g. National Dog Show'),
+                                      SizedBox(height: 24),
+                                      _InputField(label: 'Date', placeholder: 'MM/YYYY'),
+                                    ],
+                                  ),
+                                const SizedBox(height: 24),
+                                if (isDesktop)
+                                  Row(
+                                    children: [
+                                      Expanded(child: const _InputField(label: 'Location', placeholder: 'City, Country')),
+                                      const SizedBox(width: 24),
+                                      Expanded(
+                                        child: _buildDropdown(
+                                          label: 'Place Won',
+                                          value: _selectedPlace,
+                                          items: _places,
+                                          onChanged: (val) => setState(() => _selectedPlace = val),
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                else
+                                  Column(
+                                    children: [
+                                      const _InputField(label: 'Location', placeholder: 'City, Country'),
+                                      const SizedBox(height: 24),
+                                      _buildDropdown(
+                                        label: 'Place Won',
+                                        value: _selectedPlace,
+                                        items: _places,
+                                        onChanged: (val) => setState(() => _selectedPlace = val),
+                                      ),
+                                    ],
+                                  ),
+                                const SizedBox(height: 32),
+                                const _DocUploadBox(title: 'Upload Award/Certificate', subtitle: 'Image or PDF proof of win'),
+                              ],
+                            ),
+                          ),
+                        ],
 
                         const SizedBox(height: 64),
                         
@@ -313,10 +356,9 @@ class _ProfileCreationPageState extends State<ProfileCreationPage> {
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton(
-                            onPressed: _uploadedPhotos >= 5 ? () {} : null,
+                            onPressed: _submit,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF1976D2),
-                              disabledBackgroundColor: Colors.grey.shade300,
                               padding: const EdgeInsets.symmetric(vertical: 24),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               elevation: 0,
@@ -337,6 +379,138 @@ class _ProfileCreationPageState extends State<ProfileCreationPage> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildDropdown({
+    required String label,
+    required String? value,
+    required List<String> items,
+    required ValueChanged<String?> onChanged,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.grey.shade800),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.grey.shade200),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              isExpanded: true,
+              value: value,
+              hint: const Text('Please select'),
+              items: items.map((item) {
+                return DropdownMenuItem(value: item, child: Text(item));
+              }).toList(),
+              onChanged: onChanged,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMediaGuide() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Visual Identity Guide',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Profiles with high-quality, professional photography receive 4x more engagement. Avoid cluttered backgrounds.',
+          style: TextStyle(color: Colors.grey.shade600, height: 1.5),
+        ),
+        const SizedBox(height: 16),
+        const _GuideCheck('3 images are absolutely required (up to 9)'),
+        const SizedBox(height: 8),
+        const _GuideCheck('1 video clip allowed'),
+        const SizedBox(height: 8),
+        const _GuideCheck('Showcase full body and face clearly'),
+      ],
+    );
+  }
+
+  Widget _buildMediaUploaders() {
+    return Column(
+      children: [
+        InkWell(
+          onTap: () {
+            setState(() {
+              if (_uploadedPhotos < 9) _uploadedPhotos++;
+            });
+          },
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            height: 140,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF7F8FA),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: _uploadedPhotos >= 3 ? Colors.green.shade500 : Colors.red.shade200, width: 2), // dashed ideally
+            ),
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.add_photo_alternate_outlined, size: 40, color: Colors.blue.shade600),
+                  const SizedBox(height: 12),
+                  const Text('Click to Upload Photos', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 4),
+                  Text(
+                    '$_uploadedPhotos / 9 Photos Uploaded (${_uploadedPhotos < 3 ? "Need ${3 - _uploadedPhotos} more" : "Requirement met"})',
+                    style: TextStyle(
+                      color: _uploadedPhotos >= 3 ? Colors.green : Colors.red,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        InkWell(
+          onTap: () => setState(() => _hasVideo = true),
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            height: 100,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF7F8FA),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.grey.shade200), // dashed ideally
+            ),
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    _hasVideo ? Icons.check_circle : Icons.videocam_outlined, 
+                    size: 32, 
+                    color: _hasVideo ? Colors.green : Colors.grey.shade600
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _hasVideo ? '1 Video Selected' : 'Upload 1 Video Clip (Optional)', 
+                    style: TextStyle(fontWeight: FontWeight.bold, color: _hasVideo ? Colors.green : Colors.black87)
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -406,45 +580,24 @@ class _InputField extends StatelessWidget {
           decoration: InputDecoration(
             hintText: placeholder,
             hintStyle: TextStyle(color: Colors.grey.shade400, fontWeight: FontWeight.normal),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _GenderToggle extends StatelessWidget {
-  final String title;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _GenderToggle({required this.title, required this.isSelected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        height: 52, // Match textfield approx height
-        decoration: BoxDecoration(
-          color: isSelected ? Colors.blue.shade50 : const Color(0xFFF3F4F5),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? Colors.blue.shade200 : Colors.transparent,
-            width: 2,
-          ),
-        ),
-        child: Center(
-          child: Text(
-            title,
-            style: TextStyle(
-              color: isSelected ? Colors.blue.shade700 : Colors.grey.shade600,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: Colors.grey.shade200),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: Colors.grey.shade200),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFF1976D2), width: 2),
             ),
           ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -480,28 +633,32 @@ class _DocUploadBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF7F8FA),
-              shape: BoxShape.circle,
+    return InkWell(
+      onTap: () {},
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.grey.shade200),
+        ),
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: const BoxDecoration(
+                color: Color(0xFFF7F8FA),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.description_outlined, color: Colors.blue.shade600),
             ),
-            child: Icon(Icons.description_outlined, color: Colors.blue.shade600),
-          ),
-          const SizedBox(height: 16),
-          Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          const SizedBox(height: 4),
-          Text(subtitle, style: TextStyle(color: Colors.grey.shade500, fontSize: 13), textAlign: TextAlign.center),
-        ],
+            const SizedBox(height: 16),
+            Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16), textAlign: TextAlign.center),
+            const SizedBox(height: 4),
+            Text(subtitle, style: TextStyle(color: Colors.grey.shade500, fontSize: 13), textAlign: TextAlign.center),
+          ],
+        ),
       ),
     );
   }

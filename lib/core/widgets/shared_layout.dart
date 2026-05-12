@@ -1,17 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../routes/app_router.dart';
 
-class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
+import '../../features/pet_mating/presentation/providers/user_provider.dart';
+import '../../features/pet_mating/presentation/widgets/auth_dialog.dart';
+
+class TopNavBar extends ConsumerWidget implements PreferredSizeWidget {
   final String activeTab;
+  final bool isMinimal;
 
-  const TopNavBar({super.key, required this.activeTab});
+  const TopNavBar({super.key, required this.activeTab, this.isMinimal = false});
 
   @override
   Size get preferredSize => const Size.fromHeight(70);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isDesktop = MediaQuery.of(context).size.width > 900;
+    final userState = ref.watch(userProvider);
 
     return Container(
       width: double.infinity,
@@ -20,15 +27,25 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
         color: Colors.white,
         border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
       ),
-      padding: EdgeInsets.only(
-        left: isDesktop ? 64.0 : 16.0,
-        right: 0,
-      ),
+      padding: EdgeInsets.only(left: isDesktop ? 64.0 : 16.0, right: 0),
       child: Stack(
+        alignment: Alignment.centerLeft,
         children: [
           Row(
             children: [
-              if (!isDesktop) ...[
+              if (isMinimal) ...[
+                IconButton(
+                  icon: const Icon(Icons.arrow_back, color: Color(0xFF1E293B)),
+                  onPressed: () {
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go('/dashboard');
+                    }
+                  },
+                ),
+                const SizedBox(width: 8),
+              ] else if (!isDesktop) ...[
                 IconButton(
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
@@ -47,25 +64,60 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
                   letterSpacing: -0.5,
                 ),
               ),
-              if (isDesktop) ...[
+              if (isDesktop && !isMinimal) ...[
                 const SizedBox(width: 48),
                 _NavItem(
                   label: 'Dashboard',
                   isActive: activeTab == 'Dashboard',
                   path: '/dashboard',
+                  ref: ref,
                 ),
                 const SizedBox(width: 24),
                 _NavItem(
                   label: 'Favorites',
                   isActive: activeTab == 'Favorites',
                   path: '/favorites',
+                  ref: ref,
                 ),
                 const SizedBox(width: 24),
                 _NavItem(
                   label: 'Messages',
                   isActive: activeTab == 'Messages',
-                  path: '/dashboard',
+                  path: AppRoutes.messages,
+                  ref: ref,
                 ),
+                const SizedBox(width: 24),
+                _NavItem(
+                  label: 'My Enquiries',
+                  isActive: activeTab == 'My Enquiries',
+                  path: AppRoutes.myEnquiries,
+                  ref: ref,
+                ),
+                const Spacer(),
+                // Container(
+                //   width: 300,
+                //   height: 40,
+                //   decoration: BoxDecoration(
+                //     color: const Color(0xFFF1F3F4),
+                //     borderRadius: BorderRadius.circular(20),
+                //   ),
+                //   child: TextField(
+                //     decoration: InputDecoration(
+                //       hintText: 'Search chats...',
+                //       hintStyle: TextStyle(
+                //         color: Colors.grey.shade600,
+                //         fontSize: 13,
+                //       ),
+                //       prefixIcon: Icon(
+                //         Icons.search,
+                //         color: Colors.grey.shade600,
+                //         size: 20,
+                //       ),
+                //       border: InputBorder.none,
+                //       contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                //     ),
+                //   ),
+                // ),
               ],
             ],
           ),
@@ -76,32 +128,81 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                IconButton(
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  icon: Icon(
-                    Icons.notifications_none,
-                    color: Colors.grey.shade700,
-                    size: 22,
+                if (userState.isAuthenticated) ...[
+                  IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    icon: Icon(
+                      Icons.notifications,
+                      color: Colors.grey.shade700,
+                      size: 24,
+                    ),
+                    onPressed: () {},
                   ),
-                  onPressed: () {},
-                ),
-                const SizedBox(width: 12),
-                InkWell(
-                  onTap: () {
-                    context.go('/user-profile');
-                  },
-                  borderRadius: BorderRadius.circular(16),
-                  child: CircleAvatar(
-                    radius: 14,
-                    backgroundColor: Colors.blue.shade100,
-                    child: Icon(
-                      Icons.person,
-                      size: 18,
-                      color: Colors.blue.shade700,
+                  const SizedBox(width: 16),
+                  InkWell(
+                    onTap: () {
+                      context.go('/user-profile');
+                    },
+                    onDoubleTap: () {
+                      // Adding a hidden logout on double tap for testing/dev
+                      ref.read(userProvider.notifier).logout();
+                    },
+                    borderRadius: BorderRadius.circular(20),
+                    child: const CircleAvatar(
+                      radius: 18,
+                      backgroundImage: NetworkImage(
+                        'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=1976&auto=format&fit=crop',
+                      ),
                     ),
                   ),
-                ),
+                ] else ...[
+                  TextButton(
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        builder: (context) => const AuthDialog(isSignUp: false),
+                      );
+                    },
+                    child: Text(
+                      'Sign In',
+                      style: TextStyle(
+                        color: Colors.grey.shade800,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton(
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        builder: (context) => const AuthDialog(isSignUp: true),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF1E3A8A),
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                    ),
+                    child: const Text(
+                      'Sign Up',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(width: 12),
               ],
             ),
           ),
@@ -115,17 +216,30 @@ class _NavItem extends StatelessWidget {
   final String label;
   final bool isActive;
   final String path;
+  final WidgetRef ref;
 
   const _NavItem({
     required this.label,
     required this.isActive,
     required this.path,
+    required this.ref,
   });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => context.go(path),
+      onTap: () {
+        final isAuthenticated = ref.read(userProvider).isAuthenticated;
+        // Dashboard is public, others are protected
+        if (path == '/dashboard' || isAuthenticated) {
+          context.go(path);
+        } else {
+          showDialog(
+            context: context,
+            builder: (context) => const AuthDialog(isSignUp: false),
+          );
+        }
+      },
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 24),
         decoration: BoxDecoration(

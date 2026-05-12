@@ -204,7 +204,7 @@ class _FilterSidebar extends StatelessWidget {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.blue.shade100.withOpacity(0.5),
+                  color: Colors.blue.shade100.withValues(alpha: 0.5),
                   borderRadius: const BorderRadius.horizontal(
                     left: Radius.circular(20),
                   ),

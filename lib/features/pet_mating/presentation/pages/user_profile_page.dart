@@ -367,7 +367,7 @@ class _AccountToggleRowState extends State<_AccountToggleRow> {
                 _value = val;
               });
             },
-            activeColor: const Color(0xFF1976D2),
+            activeThumbColor: const Color(0xFF1976D2),
           ),
         ],
       ),

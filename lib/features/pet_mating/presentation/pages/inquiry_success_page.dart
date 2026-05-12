@@ -25,122 +25,125 @@ class InquirySuccessPage extends StatelessWidget {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 return SingleChildScrollView(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: constraints.maxHeight,
-                    ),
-                    child: Center(
-                      child: Container(
-                        constraints: const BoxConstraints(maxWidth: 600),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 40,
+                  child: Column(
+                    children: [
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
                         ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(24),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFECFDF5),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: const Color(0xFF10B981),
-                                  width: 2,
-                                ),
-                              ),
-                              child: const Icon(
-                                Icons.check_circle,
-                                size: 80,
-                                color: Color(0xFF10B981),
-                              ),
+                        child: Center(
+                          child: Container(
+                            constraints: const BoxConstraints(maxWidth: 600),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 40,
                             ),
-                            const SizedBox(height: 48),
-                            Text(
-                              'Inquiry Sent Successfully',
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.headlineMedium
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    color: const Color(0xFF1E293B),
-                                  ),
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              'Your signature of interest for "${pet.name}" has been delivered to ${pet.owner}.',
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(
-                                    color: Colors.blueGrey.shade600,
-                                    height: 1.5,
-                                  ),
-                            ),
-                            const SizedBox(height: 64),
-                            Column(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                ElevatedButton(
-                                  onPressed: () => context.go('/dashboard'),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF1976D2),
-                                    foregroundColor: Colors.white,
-                                    minimumSize: const Size(
-                                      double.infinity,
-                                      56,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    elevation: 0,
-                                  ),
-                                  child: const Text(
-                                    'Back to Dashboard',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
+                                Container(
+                                  padding: const EdgeInsets.all(24),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFECFDF5),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: const Color(0xFF10B981),
+                                      width: 2,
                                     ),
                                   ),
+                                  child: const Icon(
+                                    Icons.check_circle,
+                                    size: 80,
+                                    color: Color(0xFF10B981),
+                                  ),
+                                ),
+                                const SizedBox(height: 48),
+                                Text(
+                                  'Inquiry Sent Successfully',
+                                  textAlign: TextAlign.center,
+                                  style: Theme.of(context).textTheme.headlineMedium
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        color: const Color(0xFF1E293B),
+                                      ),
                                 ),
                                 const SizedBox(height: 16),
-                                OutlinedButton(
-                                  onPressed: () {
-                                    // TODO: Navigate to messaging system
-                                    context.go('/dashboard');
-                                  },
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: const Color(0xFF1976D2),
-                                    side: const BorderSide(
-                                      color: Color(0xFF1976D2),
-                                      width: 1.5,
+                                Text(
+                                  'Your signature of interest for "${pet.name}" has been delivered to ${pet.owner}.',
+                                  textAlign: TextAlign.center,
+                                  style: Theme.of(context).textTheme.titleMedium
+                                      ?.copyWith(
+                                        color: Colors.blueGrey.shade600,
+                                        height: 1.5,
+                                      ),
+                                ),
+                                const SizedBox(height: 64),
+                                Column(
+                                  children: [
+                                    ElevatedButton(
+                                      onPressed: () => context.go('/dashboard'),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: const Color(0xFF1976D2),
+                                        foregroundColor: Colors.white,
+                                        minimumSize: const Size(
+                                          double.infinity,
+                                          56,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        elevation: 0,
+                                      ),
+                                      child: const Text(
+                                        'Back to Dashboard',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 16,
+                                        ),
+                                      ),
                                     ),
-                                    minimumSize: const Size(
-                                      double.infinity,
-                                      56,
+                                    const SizedBox(height: 16),
+                                    OutlinedButton(
+                                      onPressed: () {
+                                        context.go('/dashboard');
+                                      },
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor: const Color(0xFF1976D2),
+                                        side: const BorderSide(
+                                          color: Color(0xFF1976D2),
+                                          width: 1.5,
+                                        ),
+                                        minimumSize: const Size(
+                                          double.infinity,
+                                          56,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                      ),
+                                      child: const Text(
+                                        'View My Inquiries',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 16,
+                                        ),
+                                      ),
                                     ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                  ),
-                                  child: const Text(
-                                    'View My Inquiries',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                    ),
-                                  ),
+                                  ],
                                 ),
                               ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
-                    ),
+                      const AppFooter(),
+                    ],
                   ),
                 );
               },
             ),
           ),
-          const AppFooter(),
         ],
       ),
     );

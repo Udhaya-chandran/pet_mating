@@ -5,6 +5,7 @@ import '../../../../core/widgets/shared_layout.dart';
 import '../../../../core/widgets/pet_card.dart';
 import '../providers/user_provider.dart';
 import '../../../../core/routes/app_router.dart';
+import '../widgets/auth_dialog.dart';
 
 class PetDetailsPage extends ConsumerWidget {
   final String petId;
@@ -25,8 +26,9 @@ class PetDetailsPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const TopNavBar(activeTab: 'Dashboard'),
+          const TopNavBar(activeTab: '', isMinimal: true),
           Expanded(
             child: SingleChildScrollView(
               child: Column(
@@ -237,6 +239,14 @@ class PetDetailsPage extends ConsumerWidget {
     return ElevatedButton(
       onPressed: () {
         final user = ref.read(userProvider);
+        if (!user.isAuthenticated) {
+          showDialog(
+            context: context,
+            builder: (context) => const AuthDialog(isSignUp: true),
+          );
+          return;
+        }
+
         if (user.isPremium) {
           context.push(AppRoutes.inquirySuccess(petId));
         } else {
